@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const hobbiesList = [
   { value: "music", name: "Music" },
@@ -12,7 +12,6 @@ const genders = [
   { value: "others", name: "Others" },
 ];
 
-// Department and dynamic job positions mapping
 const departmentData = {
   Accounting: ["Accountant", "Senior Accountant", "Payroll Officer"],
   IT: ["Software Engineer", "System Analyst", "DevOps Engineer"],
@@ -31,16 +30,26 @@ export default function UserRegistration() {
 
   const [hobbies, setHobbies] = useState([]);
   const [submittedData, setSubmittedData] = useState(null);
+  
+  // State for available jobs powered by useEffect
+  const [availableJobs, setAvailableJobs] = useState([]);
 
-  const availableJobs = departmentData[formData.department] || [];
+  // useEffect concept from your slides: runs whenever formData.department changes
+  useEffect(() => {
+    if (formData.department) {
+      setAvailableJobs(departmentData[formData.department] || []);
+      // Reset job position when department changes
+      setFormData((prev) => ({ ...prev, jobPosition: "" }));
+    } else {
+      setAvailableJobs([]);
+    }
+  }, [formData.department]);
 
   function handleChange(e) {
     const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
       [name]: value,
-      // Reset job position if department changes
-      ...(name === "department" ? { jobPosition: "" } : {})
     }));
   }
 
