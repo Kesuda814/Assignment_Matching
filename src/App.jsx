@@ -1,5 +1,5 @@
 import { HashRouter as Router, Routes, Route } from 'react-router-dom';
-import Register from './components/Register';
+import Register from './components/UserRegistration';
 
 export default function App() {
   return (
