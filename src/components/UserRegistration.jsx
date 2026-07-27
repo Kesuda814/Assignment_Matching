@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const hobbiesList = [
   { value: "music", name: "Music" },
@@ -30,8 +30,19 @@ export default function UserRegistration() {
 
   const [hobbies, setHobbies] = useState([]);
   const [submittedData, setSubmittedData] = useState(null);
+  const [availableJobs, setAvailableJobs] = useState([]);
 
-  const availableJobs = departmentData[formData.department] || [];
+  // Using useEffect properly to update available jobs based on department
+  useEffect(() => {
+    let timer = setTimeout(() => {
+      if (formData.department) {
+        setAvailableJobs(departmentData[formData.department] || []);
+      } else {
+        setAvailableJobs([]);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [formData.department]);
 
   function handleChange(e) {
     const { name, value } = e.target;
