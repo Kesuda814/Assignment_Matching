@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 const hobbiesList = [
   { value: "music", name: "Music" },
@@ -30,26 +30,15 @@ export default function UserRegistration() {
 
   const [hobbies, setHobbies] = useState([]);
   const [submittedData, setSubmittedData] = useState(null);
-  
-  // State for available jobs powered by useEffect
-  const [availableJobs, setAvailableJobs] = useState([]);
 
-  // useEffect concept from your slides: runs whenever formData.department changes
-  useEffect(() => {
-    if (formData.department) {
-      setAvailableJobs(departmentData[formData.department] || []);
-      // Reset job position when department changes
-      setFormData((prev) => ({ ...prev, jobPosition: "" }));
-    } else {
-      setAvailableJobs([]);
-    }
-  }, [formData.department]);
+  const availableJobs = departmentData[formData.department] || [];
 
   function handleChange(e) {
     const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
       [name]: value,
+      ...(name === "department" ? { jobPosition: "" } : {})
     }));
   }
 
