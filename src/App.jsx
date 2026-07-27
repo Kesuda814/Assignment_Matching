@@ -1,9 +1,12 @@
+import { HashRouter as Router, Routes, Route } from 'react-router-dom';
 import Register from './components/Register';
 
 export default function App() {
   return (
-    <div>
-      <Register />
-    </div>
+    <Router>
+      <Routes>
+        <Route path="/" element={<Register />} />
+      </Routes>
+    </Router>
   );
 }

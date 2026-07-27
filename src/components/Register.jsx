@@ -1,15 +1,28 @@
 import  { useState } from 'react';
 
 export default function Register() {
-  const [username, setUsername] = useState('');
-  const [firstname, setFirstname] = useState('');
-  const [lastname, setLastname] = useState('');
-  const [gender, setGender] = useState('');
-  const [hobbies, setHobbies] = useState([]);
-  const [role, setRole] = useState('General Staff');
+  const [formData, setFormData] = useState({
+    username: '',
+    firstname: '',
+    lastname: '',
+    gender: '',
+    role: 'General staff'
+  });
 
-  const hobbiesList = ['Music', 'Movies', 'Plastic Model'];
-  const rolesList = ['General Staff', 'Developer', 'System Analyst'];
+  const [hobbies, setHobbies] = useState([]);
+
+  // Arrays for options as suggested by instructions
+  const genders = ['Male', 'Female', 'Others'];
+  const hobbyOptions = ['Music', 'Movies', 'Plastic Model'];
+  const roles = ['General staff', 'Developer', 'System Analyst'];
+
+  function handleChange(e) {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value
+    }));
+  }
 
   function onHobbiesToggle(event) {
     const targetValue = event.target.value;
@@ -23,80 +36,97 @@ export default function Register() {
         })
       );
     } else {
-      setHobbies((prev) => {
-        return [...prev, targetValue];
-      });
+      setHobbies((prev) => [...prev, targetValue]);
     }
   }
 
   return (
     <div style={{ padding: '20px', fontFamily: 'Arial, sans-serif' }}>
-      <h3>Registration Form</h3>
-      <div style={{ marginBottom: '10px' }}>
-        <label>Username: </label>
-        <input 
-          type="text" 
-          value={username} 
-          onChange={(e) => setUsername(e.target.value)} 
-        />
-      </div>
+      <h2>Registration Form</h2>
+      <form>
+        <div style={{ marginBottom: '10px' }}>
+          <label>Username: </label>
+          <input
+            type="text"
+            name="username"
+            value={formData.username}
+            onChange={handleChange}
+          />
+        </div>
 
-      <div style={{ marginBottom: '10px' }}>
-        <label>Firstname: </label>
-        <input 
-          type="text" 
-          value={firstname} 
-          onChange={(e) => setFirstname(e.target.value)} 
-        />
-      </div>
+        <div style={{ marginBottom: '10px' }}>
+          <label>Firstname: </label>
+          <input
+            type="text"
+            name="firstname"
+            value={formData.firstname}
+            onChange={handleChange}
+          />
+        </div>
 
-      <div style={{ marginBottom: '10px' }}>
-        <label>Lastname: </label>
-        <input 
-          type="text" 
-          value={lastname} 
-          onChange={(e) => setLastname(e.target.value)} 
-        />
-      </div>
+        <div style={{ marginBottom: '10px' }}>
+          <label>Lastname: </label>
+          <input
+            type="text"
+            name="lastname"
+            value={formData.lastname}
+            onChange={handleChange}
+          />
+        </div>
 
-      <div style={{ marginBottom: '10px' }}>
-        <label>Gender: </label><br />
-        <label><input type="radio" name="gender" value="Male" onChange={(e) => setGender(e.target.value)} /> Male</label><br />
-        <label><input type="radio" name="gender" value="Female" onChange={(e) => setGender(e.target.value)} /> Female</label><br />
-        <label><input type="radio" name="gender" value="Other" onChange={(e) => setGender(e.target.value)} /> Other</label>
-      </div>
-
-      <div style={{ marginBottom: '10px' }}>
-        <label>Hobbies: </label><br />
-        {hobbiesList.map((hobby) => (
-          <label key={hobby} style={{ display: 'block' }}>
-            <input 
-              type="checkbox" 
-              value={hobby} 
-              onChange={onHobbiesToggle} 
-            /> {hobby}
-          </label>
-        ))}
-      </div>
-
-      <div style={{ marginBottom: '20px' }}>
-        <label>Role: </label>
-        <select value={role} onChange={(e) => setRole(e.target.value)}>
-          {rolesList.map((r) => (
-            <option key={r} value={r}>{r}</option>
+        <div style={{ marginBottom: '10px' }}>
+          <label>Gender: </label><br />
+          {genders.map((g) => (
+            <label key={g} style={{ marginRight: '10px' }}>
+              <input
+                type="radio"
+                name="gender"
+                value={g}
+                checked={formData.gender === g}
+                onChange={handleChange}
+              />{' '}
+              {g}
+            </label>
           ))}
-        </select>
-      </div>
+        </div>
 
-      <hr style={{ border: '0.5px solid red', margin: '20px 0' }} />
+        <div style={{ marginBottom: '10px' }}>
+          <label>Hobbies: </label><br />
+          {hobbyOptions.map((h) => (
+            <label key={h} style={{ marginRight: '10px' }}>
+              <input
+                type="checkbox"
+                value={h}
+                checked={hobbies.includes(h)}
+                onChange={onHobbiesToggle}
+              />{' '}
+              {h}
+            </label>
+          ))}
+        </div>
 
-      <div style={{ color: 'red' }}>
-        <p>Username: {username}</p>
-        <p>Firstname: {firstname}</p>
-        <p>Lastname: {lastname}</p>
-        <p>Gender: {gender}</p>
-        <p>Hobbies: {hobbies.join(', ')}</p>
-        <p>Role: {role}</p>
+        <div style={{ marginBottom: '20px' }}>
+          <label>Apply Role: </label>
+          <select name="role" value={formData.role} onChange={handleChange}>
+            {roles.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </select>
+        </div>
+      </form>
+
+      <hr style={{ border: '0.5px solid #ccc', margin: '20px 0' }} />
+
+      <div>
+        <h3>Live Data Reflection:</h3>
+        <p><strong>Username:</strong> {formData.username}</p>
+        <p><strong>Firstname:</strong> {formData.firstname}</p>
+        <p><strong>Lastname:</strong> {formData.lastname}</p>
+        <p><strong>Gender:</strong> {formData.gender}</p>
+        <p><strong>Hobbies:</strong> {hobbies.join(', ')}</p>
+        <p><strong>Role:</strong> {formData.role}</p>
       </div>
     </div>
   );
