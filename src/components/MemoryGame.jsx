@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 // Create 20 cards: 2 of each number 1-10
 const createCards = () => {
@@ -7,8 +7,12 @@ const createCards = () => {
     cards.push({ id: i * 2 - 1, number: i, matched: false });
     cards.push({ id: i * 2, number: i, matched: false });
   }
-  // Shuffle the cards
-  return cards.sort(() => Math.random() - 0.5);
+  // Fisher-Yates shuffle
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+  return cards;
 };
 
 export default function MemoryGame() {
@@ -18,23 +22,15 @@ export default function MemoryGame() {
   const [lives, setLives] = useState(10);
   const [clickCount, setClickCount] = useState(0);
 
-  // useEffect to detect and count how many times user clicked
-  useEffect(() => {
-    if (clickCount > 0) {
-      // Click detected - log for tracking
-      console.log(`User clicked ${clickCount} times`);
-    }
-  }, [clickCount]);
-
   // Derive game state from current values
   const won = matchCount === 10;
-  const lost = lives <= 0;
+  const lost = lives <= 0 && !won;
   const gameOver = won || lost;
 
   function handleCardClick(index) {
     if (gameOver || cards[index].matched || flipped.includes(index)) return;
 
-    // If 2 cards already flipped, hide them and start fresh
+    // If 2 cards already flipped (unmatched pair), flip them back and start fresh
     if (flipped.length === 2) {
       setFlipped([index]);
       setClickCount((prev) => prev + 1);
@@ -52,7 +48,7 @@ export default function MemoryGame() {
       const secondCard = cards[second];
 
       if (firstCard.number === secondCard.number) {
-        // Match found - keep cards revealed
+        // Match found - keep cards revealed permanently
         setCards((prev) =>
           prev.map((card, idx) =>
             idx === first || idx === second ? { ...card, matched: true } : card
@@ -62,7 +58,7 @@ export default function MemoryGame() {
         setFlipped([]);
       } else {
         // No match - reduce lives
-        setLives((prev) => prev - 1);
+        setLives((prev) => Math.max(0, prev - 1));
       }
     }
   }
@@ -76,60 +72,57 @@ export default function MemoryGame() {
   }
 
   return (
-    <div style={{ padding: "20px", fontFamily: "Arial, sans-serif", textAlign: "center" }}>
-      <h2>Memory Matching Game</h2>
-      <div style={{ marginBottom: "20px" }}>
-        <span style={{ marginRight: "20px", fontSize: "18px" }}>
-          <strong>Match:</strong> {matchCount}
-        </span>
-        <span style={{ fontSize: "18px" }}>
-          <strong>Live:</strong> {lives}
-        </span>
-      </div>
+    <div
+      style={{
+        fontFamily: "Arial, sans-serif",
+        textAlign: "center",
+        padding: "20px",
+      }}
+    >
+      {/* Header - Title centered at the top */}
+      <h2 style={{ margin: "10px 0", fontSize: "28px", color: "#333" }}>
+        Memory Matching
+      </h2>
 
-      {gameOver && (
-        <div style={{ marginBottom: "20px", fontSize: "20px", fontWeight: "bold" }}>
-          {won ? "🎉 You Win! 🎉" : "💀 You Lost! 💀"}
-          <br />
-          <button
-            onClick={handleReset}
-            style={{ marginTop: "10px", padding: "10px 20px", fontSize: "16px", cursor: "pointer" }}
-          >
-            Play Again
-          </button>
-        </div>
-      )}
-
+      {/* 5 x 4 grid of rounded rectangular cards */}
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(5, 1fr)",
-          gap: "10px",
-          maxWidth: "600px",
+          gridTemplateColumns: "repeat(4, 1fr)",
+          gap: "12px",
+          maxWidth: "520px",
           margin: "0 auto",
         }}
       >
         {cards.map((card, index) => {
           const isFlipped = flipped.includes(index) || card.matched;
+          const isMatched = card.matched;
+          const isSelected = flipped.includes(index);
           return (
             <div
               key={card.id}
               onClick={() => handleCardClick(index)}
               style={{
-                width: "100px",
-                height: "100px",
-                border: "2px solid #333",
-                borderRadius: "8px",
+                height: "80px",
+                borderRadius: "12px",
+                border: isMatched
+                  ? "3px solid #4caf50"
+                  : isSelected
+                  ? "3px solid #4a90d9"
+                  : "2px solid #ccc",
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
                 fontSize: "32px",
                 fontWeight: "bold",
                 cursor: "pointer",
-                backgroundColor: isFlipped ? "#fff" : "#4a90d9",
+                backgroundColor: "#ffffff",
                 color: isFlipped ? "#333" : "transparent",
+                boxShadow: isSelected || isMatched
+                  ? "0 2px 8px rgba(0,0,0,0.15)"
+                  : "inset 0 0 0 1px #e0e0e0",
                 userSelect: "none",
-                transition: "background-color 0.3s",
+                transition: "all 0.2s ease",
               }}
             >
               {isFlipped ? card.number : ""}
@@ -137,6 +130,52 @@ export default function MemoryGame() {
           );
         })}
       </div>
+
+      {/* Footer Status Bar with score counters */}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          gap: "40px",
+          marginTop: "20px",
+          padding: "12px 20px",
+          background: "#f0f0f0",
+          borderRadius: "8px",
+          maxWidth: "520px",
+          margin: "20px auto 0",
+          fontSize: "18px",
+          fontWeight: "bold",
+          color: "#333",
+        }}
+      >
+        <span>Match: {matchCount}</span>
+        <span>Live: {lives}</span>
+        {(won || lost) && (
+          <span style={{ color: won ? "#4caf50" : "#e74c3c" }}>
+            {won ? "You WIN" : "You LOSE"}
+          </span>
+        )}
+      </div>
+
+      {gameOver && (
+        <button
+          onClick={handleReset}
+          style={{
+            marginTop: "15px",
+            padding: "10px 24px",
+            fontSize: "16px",
+            cursor: "pointer",
+            borderRadius: "8px",
+            border: "none",
+            background: "#4a90d9",
+            color: "#fff",
+            fontWeight: "bold",
+          }}
+        >
+          Play Again
+        </button>
+      )}
     </div>
   );
 }
