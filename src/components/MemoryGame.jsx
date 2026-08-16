@@ -33,13 +33,11 @@ export default function MemoryGame() {
     // If 2 cards already flipped (unmatched pair), flip them back and start fresh
     if (flipped.length === 2) {
       setFlipped([index]);
-      setClickCount((prev) => prev + 1);
-      return;
-    }
+    return;
+  }
 
-    const newFlipped = [...flipped, index];
-    setFlipped(newFlipped);
-    setClickCount((prev) => prev + 1);
+  const newFlipped = [...flipped, index];
+  setFlipped(newFlipped);
 
     // Check for match when 2 cards are flipped
     if (newFlipped.length === 2) {
@@ -103,7 +101,8 @@ export default function MemoryGame() {
               key={card.id}
               onClick={() => handleCardClick(index)}
               style={{
-                height: "80px",
+                aspectRatio: "1 / 1",
+                width: "100%",
                 borderRadius: "12px",
                 border: isMatched
                   ? "3px solid #4caf50"
